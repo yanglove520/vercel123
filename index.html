@@ -1,112 +1,564 @@
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人主页</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>林一 · 个人主页</title>
     <style>
-        /* 基础样式 */
-        * { margin: 0; padding: 0; box-sizing: border-box; }
-        body { font-family: 'Helvetica Neue', Arial, sans-serif; line-height: 1.6; color: #333; background: #f4f4f9; }
-        
-        /* 导航栏 */
-        nav { background: #333; color: #fff; padding: 1rem 0; position: sticky; top: 0; z-index: 1000; }
-        .container { width: 80%; max-width: 1000px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
-        nav ul { display: flex; list-style: none; }
-        nav ul li { margin-left: 20px; }
-        nav ul li a { color: #fff; text-decoration: none; font-weight: bold; }
+        /* ----- 全局重置 & 变量 ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
 
-        /* 英雄区 */
-        .hero { height: 60vh; display: flex; flex-direction: column; justify-content: center; align-items: center; background: #fff; text-align: center; }
-        .hero h1 { font-size: 3rem; margin-bottom: 10px; }
-        .hero p { font-size: 1.2rem; color: #666; }
+        :root {
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --text-primary: #0b1a2e;
+            --text-secondary: #4a5a72;
+            --accent: #3b82f6;
+            --accent-light: #dbeafe;
+            --radius: 20px;
+            --shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
+            --transition: 0.25s ease;
+        }
 
-        /* 部分通用样式 */
-        section { padding: 4rem 0; }
-        .section-title { text-align: center; margin-bottom: 3rem; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text-primary);
+            line-height: 1.6;
+            padding: 2rem 1.5rem;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
 
-        /* 项目网格 */
-        .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; }
-        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); transition: transform 0.3s; }
-        .card:hover { transform: translateY(-10px); }
+        .container {
+            max-width: 1100px;
+            width: 100%;
+            margin: 0 auto;
+        }
 
-        /* 页脚 */
-        footer { text-align: center; padding: 2rem; background: #333; color: #fff; }
+        /* ----- 头部导航 ----- */
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.5rem 0 2rem 0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
 
-        /* 响应式调整 */
-        @media (max-width: 768px) {
-            .hero h1 { font-size: 2rem; }
+        .logo {
+            font-weight: 600;
+            font-size: 1.4rem;
+            letter-spacing: -0.02em;
+            color: var(--text-primary);
+        }
+
+        .logo span {
+            color: var(--accent);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-secondary);
+            font-weight: 450;
+            transition: color var(--transition);
+            position: relative;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -4px;
+            width: 0;
+            height: 2px;
+            background: var(--accent);
+            transition: width var(--transition);
+        }
+
+        .nav-links a:hover {
+            color: var(--text-primary);
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        /* 移动端菜单按钮（纯CSS控制显示） */
+        .menu-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            background: none;
+            border: none;
+            cursor: pointer;
+            padding: 4px;
+        }
+
+        .menu-toggle span {
+            display: block;
+            width: 26px;
+            height: 2.5px;
+            background: var(--text-primary);
+            border-radius: 3px;
+            transition: 0.2s;
+        }
+
+        /* ----- 主体区块通用 ----- */
+        section {
+            margin: 3.5rem 0;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.06em;
+            color: var(--text-secondary);
+            margin-bottom: 1.8rem;
+            border-bottom: 1px solid #e9edf2;
+            padding-bottom: 0.6rem;
+        }
+
+        .card-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 1.8rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 1.8rem 1.5rem;
+            box-shadow: var(--shadow);
+            transition: transform var(--transition), box-shadow var(--transition);
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(0, 0, 0, 0.08);
+        }
+
+        .card-icon {
+            font-size: 2.2rem;
+            margin-bottom: 0.8rem;
+            display: block;
+        }
+
+        .card h3 {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.3rem;
+        }
+
+        .card p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* ----- Hero 区域 ----- */
+        .hero {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2.5rem;
+            align-items: center;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 2.5rem 2.8rem;
+            box-shadow: var(--shadow);
+            margin-bottom: 2rem;
+        }
+
+        .hero-content h1 {
+            font-size: 2.6rem;
+            font-weight: 700;
+            letter-spacing: -0.02em;
+            line-height: 1.2;
+            margin-bottom: 0.8rem;
+        }
+
+        .hero-content h1 span {
+            color: var(--accent);
+        }
+
+        .hero-content .tagline {
+            font-size: 1.1rem;
+            color: var(--text-secondary);
+            max-width: 450px;
+            margin-bottom: 1.6rem;
+        }
+
+        .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.2rem;
+        }
+
+        .btn {
+            display: inline-block;
+            background: var(--accent);
+            color: #fff;
+            padding: 0.6rem 1.8rem;
+            border-radius: 40px;
+            text-decoration: none;
+            font-weight: 500;
+            transition: background var(--transition), transform var(--transition);
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn:hover {
+            background: #2563eb;
+            transform: scale(0.97);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-primary);
+            border: 1.5px solid #d1d9e6;
+        }
+
+        .btn-outline:hover {
+            background: #f1f5f9;
+            border-color: #b0c0d4;
+            transform: scale(0.97);
+        }
+
+        .hero-avatar {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hero-avatar .avatar {
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 4rem;
+            color: var(--accent);
+            box-shadow: 0 12px 28px rgba(59, 130, 246, 0.15);
+            user-select: none;
+        }
+
+        /* ----- 作品集 (简单展示) ----- */
+        .work-item {
+            background: var(--surface);
+            border-radius: var(--radius);
+            overflow: hidden;
+            box-shadow: var(--shadow);
+            transition: transform var(--transition);
+        }
+
+        .work-item:hover {
+            transform: translateY(-5px);
+        }
+
+        .work-thumb {
+            height: 160px;
+            background: var(--accent-light);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--accent);
+            font-size: 2.8rem;
+        }
+
+        .work-info {
+            padding: 1.2rem 1.5rem 1.5rem;
+        }
+
+        .work-info h4 {
+            font-weight: 600;
+            margin-bottom: 0.2rem;
+        }
+
+        .work-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        /* ----- 联系 / 页脚 ----- */
+        .contact-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            justify-content: space-between;
+            background: var(--surface);
+            border-radius: var(--radius);
+            padding: 2rem 2.5rem;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color var(--transition);
+        }
+
+        .contact-item:hover {
+            color: var(--text-primary);
+        }
+
+        .contact-item i {
+            font-size: 1.4rem;
+            width: 1.8rem;
+            text-align: center;
+        }
+
+        /* 纯文本图标模拟（无外部图标库） */
+        .icon-emoji {
+            font-style: normal;
+            font-size: 1.4rem;
+            line-height: 1;
+        }
+
+        footer {
+            margin-top: 3rem;
+            text-align: center;
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            border-top: 1px solid #e9edf2;
+            padding-top: 2rem;
+            width: 100%;
+        }
+
+        /* ----- 响应式 ----- */
+        @media (max-width: 820px) {
+            .hero {
+                grid-template-columns: 1fr;
+                text-align: center;
+                padding: 2rem 1.8rem;
+            }
+
+            .hero-content .tagline {
+                margin-left: auto;
+                margin-right: auto;
+            }
+
+            .hero-actions {
+                justify-content: center;
+            }
+
+            .hero-avatar .avatar {
+                width: 120px;
+                height: 120px;
+                font-size: 3.2rem;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1.2rem 1rem;
+            }
+
+            nav {
+                flex-wrap: wrap;
+            }
+
+            .nav-links {
+                display: none;
+                width: 100%;
+                flex-direction: column;
+                gap: 0.6rem;
+                padding: 1rem 0 0.5rem 0;
+                border-top: 1px solid #e9edf2;
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .menu-toggle {
+                display: flex;
+            }
+
+            .hero-content h1 {
+                font-size: 2rem;
+            }
+
+            .card-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .contact-row {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+                padding: 1.5rem;
+            }
+        }
+
+        /* 简单显示桌面导航，移动端通过JS切换open类 */
+        .nav-links a {
+            font-size: 0.95rem;
         }
     </style>
 </head>
 <body>
+    <div class="container">
 
-    <nav>
-        <div class="container">
-            <h3>MyPortfolio</h3>
-            <ul>
-                <li><a href="#about">关于</a></li>
-                <li><a href="#projects">项目</a></li>
+        <!-- 导航 -->
+        <nav>
+            <div class="logo">林<span>一</span></div>
+            <button class="menu-toggle" id="menuToggle" aria-label="菜单">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+            <ul class="nav-links" id="navLinks">
+                <li><a href="#home">首页</a></li>
+                <li><a href="#work">作品</a></li>
+                <li><a href="#skills">专长</a></li>
                 <li><a href="#contact">联系</a></li>
             </ul>
-        </div>
-    </nav>
+        </nav>
 
-    <header class="hero">
-        <h1>你好，我是 [你的名字]</h1>
-        <p>热爱编程、设计与探索技术前沿</p>
-    </header>
-
-    <section id="about" class="container">
-        <div class="section-title">
-            <h2>关于我</h2>
-            <p>这里可以写一段个人简介，描述你的技术栈、兴趣爱好或者职业目标。</p>
-        </div>
-    </section>
-
-    <section id="projects" style="background: #e9e9f2;">
-        <div class="container">
-            <div class="section-title">
-                <h2>我的项目</h2>
-            </div>
-            <div class="grid">
-                <div class="card">
-                    <h3>项目一</h3>
-                    <p>这里描述你的第一个项目内容。使用了什么技术，解决了什么问题。</p>
-                </div>
-                <div class="card">
-                    <h3>项目二</h3>
-                    <p>这里描述你的第二个项目内容。简洁明了，重点突出。</p>
-                </div>
-                <div class="card">
-                    <h3>项目三</h3>
-                    <p>这里描述你的第三个项目内容。如果你有 GitHub 链接也可以放上去。</p>
+        <!-- Hero -->
+        <section id="home" class="hero">
+            <div class="hero-content">
+                <h1>你好，我是 <span>林一</span></h1>
+                <p class="tagline">独立设计师 &amp; 前端爱好者。用简洁的视觉与代码，创造有温度的交互体验。</p>
+                <div class="hero-actions">
+                    <a href="#work" class="btn">查看作品</a>
+                    <a href="#contact" class="btn btn-outline">联系我</a>
                 </div>
             </div>
-        </div>
-    </section>
+            <div class="hero-avatar">
+                <div class="avatar">🌿</div>
+            </div>
+        </section>
 
-    <section id="contact" class="container">
-        <div class="section-title">
-            <h2>联系我</h2>
-            <p>邮箱: yourname@example.com</p>
-        </div>
-    </section>
+        <!-- 专长 / 技能 -->
+        <section id="skills">
+            <h2 class="section-title">✦ 专长领域</h2>
+            <div class="card-grid">
+                <div class="card">
+                    <span class="card-icon">🎨</span>
+                    <h3>UI/UX 设计</h3>
+                    <p>从用户研究到高保真原型，注重细节与可用性。</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">💻</span>
+                    <h3>前端开发</h3>
+                    <p>HTML, CSS, JavaScript, 响应式与交互动画。</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">📊</span>
+                    <h3>数据可视化</h3>
+                    <p>将复杂数据转化为清晰、美观的图表与信息图。</p>
+                </div>
+                <div class="card">
+                    <span class="card-icon">🧩</span>
+                    <h3>品牌策略</h3>
+                    <p>协助初创团队定义视觉语言与品牌调性。</p>
+                </div>
+            </div>
+        </section>
 
-    <footer>
-        <p>&copy; 2026 MyPortfolio. All rights reserved.</p>
-    </footer>
+        <!-- 作品集 -->
+        <section id="work">
+            <h2 class="section-title">✦ 精选作品</h2>
+            <div class="card-grid">
+                <div class="work-item">
+                    <div class="work-thumb">🌱</div>
+                    <div class="work-info">
+                        <h4>绿意生活 App</h4>
+                        <p>可持续生活社区，UI设计 &amp; 原型</p>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-thumb">📈</div>
+                    <div class="work-info">
+                        <h4>数据仪表盘</h4>
+                        <p>实时销售看板，可视化与交互</p>
+                    </div>
+                </div>
+                <div class="work-item">
+                    <div class="work-thumb">📸</div>
+                    <div class="work-info">
+                        <h4>个人摄影集</h4>
+                        <p>极简风格作品展示网站</p>
+                    </div>
+                </div>
+            </div>
+        </section>
 
+        <!-- 联系 -->
+        <section id="contact">
+            <h2 class="section-title">✦ 保持联系</h2>
+            <div class="contact-row">
+                <a href="mailto:linyi@example.me" class="contact-item">
+                    <i class="icon-emoji">📧</i> linyi@example.me
+                </a>
+                <a href="#" class="contact-item">
+                    <i class="icon-emoji">📱</i> +86 138 0000 1111
+                </a>
+                <span class="contact-item">
+                    <i class="icon-emoji">📍</i> 中国 · 杭州
+                </span>
+                <a href="#" class="contact-item">
+                    <i class="icon-emoji">🐦</i> @linyi_design
+                </a>
+            </div>
+        </section>
+
+        <!-- 页脚 -->
+        <footer>
+            <p>© 2026 林一 · 用设计链接世界</p>
+        </footer>
+    </div>
+
+    <!-- 极简 JS：移动端菜单切换 -->
     <script>
-        // 平滑滚动逻辑
-        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
-            anchor.addEventListener('click', function(e) {
-                e.preventDefault();
-                document.querySelector(this.getAttribute('href')).scrollIntoView({
-                    behavior: 'smooth'
+        (function() {
+            const toggle = document.getElementById('menuToggle');
+            const navLinks = document.getElementById('navLinks');
+
+            toggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                navLinks.classList.toggle('open');
+            });
+
+            // 点击导航链接后自动关闭菜单（移动端友好）
+            document.querySelectorAll('.nav-links a').forEach(link => {
+                link.addEventListener('click', function() {
+                    if (window.innerWidth <= 640) {
+                        navLinks.classList.remove('open');
+                    }
                 });
             });
-        });
+
+            // 点击页面其他区域关闭菜单（增强体验）
+            document.addEventListener('click', function(e) {
+                if (window.innerWidth <= 640) {
+                    const isNav = navLinks.contains(e.target);
+                    const isToggle = toggle.contains(e.target);
+                    if (!isNav && !isToggle) {
+                        navLinks.classList.remove('open');
+                    }
+                }
+            });
+        })();
     </script>
 </body>
 </html>
